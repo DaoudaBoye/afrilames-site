@@ -1,0 +1,18 @@
+{
+  "_aide": "Modèle de MESSAGE COURT en haut du site (fermable) : horaires exceptionnels, fermeture, information importante.",
+  "type": "important",
+  "display": "bar",
+  "startDate": "2027-04-01",
+  "endDate": "2027-04-05",
+  "route": "contact",
+  "fr": {
+    "title": "Fermeture exceptionnelle",
+    "text": "Nos bureaux sont fermés le lundi.",
+    "cta": "Nous contacter"
+  },
+  "en": {
+    "title": "Exceptional closure",
+    "text": "Our offices are closed on Monday.",
+    "cta": "Contact us"
+  }
+}

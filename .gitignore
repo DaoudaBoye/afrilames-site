@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+
+# Administration : données locales et fichiers en ligne
+.local-admin
+public/data/content.json
+public/uploads/*
+!public/uploads/.htaccess
+!public/uploads/index.html
+public/api/private/*
+!public/api/private/.htaccess
+!public/api/private/index.html

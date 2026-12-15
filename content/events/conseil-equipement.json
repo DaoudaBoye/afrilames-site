@@ -1,0 +1,25 @@
+{
+  "reason": "conseil",
+  "sample": true,
+  "image": "/images/hero-laboratoire.webp",
+  "alt": {
+    "fr": "Conseil pour équiper un laboratoire",
+    "en": "Advice on equipping a laboratory"
+  },
+  "fr": {
+    "title": "Conseil pour équiper un laboratoire",
+    "summary": "Cadrer vos besoins, votre budget et la liste des équipements.",
+    "body": [
+      "Un échange pour cadrer vos besoins, votre budget et la liste des équipements d'un laboratoire ou d'une salle de travaux pratiques."
+    ],
+    "place": "Dans nos locaux, sur site ou par téléphone"
+  },
+  "en": {
+    "title": "Advice on equipping a laboratory",
+    "summary": "Frame your needs, budget and equipment list.",
+    "body": [
+      "A discussion to frame your needs, budget and the equipment list for a laboratory or practical classroom."
+    ],
+    "place": "At our premises, on site or by phone"
+  }
+}

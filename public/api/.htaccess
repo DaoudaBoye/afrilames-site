@@ -1,0 +1,9 @@
+# Le dossier private/ (mot de passe, sauvegardes) ne doit jamais être lisible depuis le web.
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(config\.php)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store"
+</IfModule>

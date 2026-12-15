@@ -1,0 +1,23 @@
+{
+  "_aide": "Modèle de PUBLICITÉ (bandeau visuel). Copiez ce fichier SANS le « _ » (ex. promo-centrifugeuses.json), puis adaptez. Image conseillée : 1600×520 px (ordinateur) et 800×1000 px (mobile), en .webp ou .jpg, déposées dans public/images/annonces/. Le texte se superpose à l'image ; mettez \"overlay\": false si l'image est une affiche déjà complète (alors alt est obligatoire).",
+  "type": "promo",
+  "display": "banner",
+  "theme": "orange",
+  "startDate": "2027-01-10",
+  "endDate": "2027-02-10",
+  "route": "contact",
+  "image": "/images/annonces/mon-visuel.webp",
+  "imageMobile": "/images/annonces/mon-visuel-mobile.webp",
+  "fr": {
+    "title": "Titre accrocheur",
+    "text": "Une phrase pour présenter l'offre.",
+    "cta": "Demander un devis",
+    "alt": "Description de l'image"
+  },
+  "en": {
+    "title": "Catchy title",
+    "text": "One sentence presenting the offer.",
+    "cta": "Request a quote",
+    "alt": "Image description"
+  }
+}

@@ -1,0 +1,5 @@
+# Contenu publié (content.json) : lisible par tous, mais jamais mis en cache longtemps ni listé.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-cache"
+</IfModule>

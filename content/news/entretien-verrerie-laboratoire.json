@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-28",
+  "category": "advice",
+  "sample": true,
+  "image": "/images/consommables-laboratoire.webp",
+  "alt": {
+    "fr": "Verrerie et consommables de laboratoire",
+    "en": "Laboratory glassware and consumables"
+  },
+  "fr": {
+    "title": "Verrerie de laboratoire : les bons gestes d'entretien",
+    "summary": "Quelques réflexes prolongent la durée de vie de la verrerie et fiabilisent les mesures.",
+    "body": [
+      "Quelques réflexes simples prolongent la durée de vie de la verrerie et fiabilisent les mesures."
+    ],
+    "points": [
+      "Rincer à l'eau juste après usage, avant séchage des résidus",
+      "Éviter les chocs thermiques, même avec du verre borosilicaté",
+      "Ne pas chauffer la verrerie jaugée ni la sécher à haute température",
+      "Écarter toute pièce ébréchée ou fêlée",
+      "Ranger à l'abri des chocs, col protégé"
+    ]
+  },
+  "en": {
+    "title": "Laboratory glassware: good care practices",
+    "summary": "A few habits extend the life of glassware and make measurements more reliable.",
+    "body": [
+      "A few simple habits extend the life of glassware and make measurements more reliable."
+    ],
+    "points": [
+      "Rinse with water straight after use, before residues dry",
+      "Avoid thermal shock, even with borosilicate glass",
+      "Do not heat volumetric glassware or dry it at high temperature",
+      "Set aside any chipped or cracked item",
+      "Store away from impacts, with necks protected"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "sample": true,
+  "type": "greeting",
+  "display": "popup",
+  "theme": "teal",
+  "endDate": "2027-01-05",
+  "image": "/images/annonces/voeux-affiche.webp",
+  "fr": {
+    "title": "Joyeuses fêtes de fin d'année !",
+    "text": "Toute l'équipe d'AFRILAMES vous souhaite de belles fêtes et vous remercie de votre confiance.",
+    "alt": "Affiche de vœux AFRILAMES : Joyeuses fêtes et bonne année 2027, sapin décoré et fioles de laboratoire"
+  },
+  "en": {
+    "title": "Happy holidays!",
+    "text": "The whole AFRILAMES team wishes you a wonderful festive season and thanks you for your trust.",
+    "alt": "AFRILAMES greeting poster: Happy holidays and happy new year 2027, decorated tree and laboratory flasks"
+  },
+  "overlay": false,
+  "route": "contact"
+}

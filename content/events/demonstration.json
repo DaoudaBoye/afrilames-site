@@ -1,0 +1,30 @@
+{
+  "reason": "demo",
+  "sample": true,
+  "video": {
+    "src": "/videos/demonstration-apercu.mp4",
+    "poster": "/videos/demonstration-apercu-poster.webp"
+  },
+  "alt": {
+    "fr": "Aperçu vidéo d'une démonstration d'équipements",
+    "en": "Video preview of an equipment demonstration"
+  },
+  "fr": {
+    "title": "Démonstration d'équipements",
+    "summary": "Voyez fonctionner les instruments qui vous intéressent et posez vos questions à l'équipe.",
+    "body": [
+      "Nous vous présentons le fonctionnement des équipements de votre choix (centrifugation, pesée, agitation, optique…), dans nos locaux ou sur votre site.",
+      "Indiquez-nous vos besoins lors de la demande de rendez-vous afin que nous préparions les équipements adaptés."
+    ],
+    "place": "Dans nos locaux ou sur votre site"
+  },
+  "en": {
+    "title": "Equipment demonstration",
+    "summary": "See the instruments you are interested in at work and put your questions to the team.",
+    "body": [
+      "We show you how the equipment of your choice works (centrifugation, weighing, agitation, optics…), at our premises or on your site.",
+      "Tell us your needs when booking so that we can prepare suitable equipment."
+    ],
+    "place": "At our premises or on your site"
+  }
+}

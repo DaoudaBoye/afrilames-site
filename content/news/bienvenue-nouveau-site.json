@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-13",
+  "category": "announcement",
+  "sample": true,
+  "video": {
+    "src": "/videos/accueil-apercu.mp4",
+    "poster": "/videos/accueil-apercu-poster.webp"
+  },
+  "alt": {
+    "fr": "Aperçu vidéo d'un laboratoire équipé",
+    "en": "Video preview of an equipped laboratory"
+  },
+  "fr": {
+    "title": "Bienvenue sur le nouveau site d'AFRILAMES",
+    "summary": "Gammes d'équipements et de consommables, recherche rapide, demande de devis et prise de rendez-vous en ligne.",
+    "body": [
+      "Retrouvez sur ce site nos gammes d'équipements et de consommables de laboratoire, avec une recherche rapide dans le catalogue.",
+      "Vous pouvez demander un devis en ligne et, désormais, prendre rendez-vous directement depuis le site : notre équipe confirme ensuite le créneau."
+    ],
+    "points": [
+      "Parcourez les gammes par famille ou par secteur",
+      "Demandez un devis en quelques clics",
+      "Réservez une démonstration ou un conseil"
+    ]
+  },
+  "en": {
+    "title": "Welcome to the new AFRILAMES website",
+    "summary": "Equipment and consumables ranges, quick search, online quote requests and appointment booking.",
+    "body": [
+      "Browse our laboratory equipment and consumables ranges on this site, with a quick search across the catalogue.",
+      "You can request a quote online and, from now on, book an appointment directly from the site: our team then confirms the slot."
+    ],
+    "points": [
+      "Browse ranges by family or by sector",
+      "Request a quote in a few clicks",
+      "Book a demonstration or an advice session"
+    ]
+  }
+}

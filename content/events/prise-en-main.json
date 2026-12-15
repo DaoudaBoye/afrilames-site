@@ -1,0 +1,25 @@
+{
+  "reason": "formation",
+  "sample": true,
+  "image": "/images/consommables-laboratoire.webp",
+  "alt": {
+    "fr": "Session pratique de prise en main",
+    "en": "Hands-on training session"
+  },
+  "fr": {
+    "title": "Prise en main et formation",
+    "summary": "Une session pratique pour utiliser et entretenir correctement vos nouveaux équipements.",
+    "body": [
+      "Une session pratique pour que vos équipes utilisent et entretiennent correctement leurs nouveaux équipements."
+    ],
+    "place": "Sur votre site ou en visioconférence"
+  },
+  "en": {
+    "title": "Hands-on training",
+    "summary": "A practical session to use and maintain your new equipment correctly.",
+    "body": [
+      "A practical session so your teams use and maintain their new equipment correctly."
+    ],
+    "place": "On your site or by video call"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-10",
+  "category": "advice",
+  "sample": true,
+  "image": "/images/equipe-laboratoire.webp",
+  "alt": {
+    "fr": "Équipements de laboratoire sur une paillasse",
+    "en": "Laboratory equipment on a bench"
+  },
+  "fr": {
+    "title": "Bien choisir sa centrifugeuse de paillasse",
+    "summary": "Cinq critères pour éviter un équipement mal dimensionné.",
+    "body": [
+      "Avant d'acheter une centrifugeuse, cinq critères permettent d'éviter un équipement mal dimensionné pour vos usages."
+    ],
+    "points": [
+      "Volume et type de tubes à traiter",
+      "Vitesse maximale (tr/min) et force centrifuge (g)",
+      "Rotors disponibles et leur compatibilité",
+      "Niveau sonore et encombrement",
+      "Sécurités : verrouillage du couvercle, détection de balourd"
+    ]
+  },
+  "en": {
+    "title": "Choosing the right benchtop centrifuge",
+    "summary": "Five criteria to avoid an incorrectly sized instrument.",
+    "body": [
+      "Before buying a centrifuge, five criteria help you avoid an instrument that is wrongly sized for your needs."
+    ],
+    "points": [
+      "Volume and type of tubes to process",
+      "Maximum speed (rpm) and relative centrifugal force (g)",
+      "Available rotors and their compatibility",
+      "Noise level and footprint",
+      "Safety features: lid lock, imbalance detection"
+    ]
+  }
+}

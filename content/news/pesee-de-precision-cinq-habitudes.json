@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-05",
+  "category": "advice",
+  "sample": true,
+  "image": "/images/hero-laboratoire.webp",
+  "alt": {
+    "fr": "Instruments de précision dans un laboratoire",
+    "en": "Precision instruments in a laboratory"
+  },
+  "fr": {
+    "title": "Pesée de précision : cinq habitudes pour des mesures fiables",
+    "summary": "Une balance performante ne suffit pas : son environnement et son usage comptent autant.",
+    "body": [
+      "Une balance performante ne suffit pas : son environnement et la façon de l'utiliser comptent autant pour obtenir des mesures fiables."
+    ],
+    "points": [
+      "Poser la balance sur un plan stable, à l'abri des vibrations",
+      "Régler l'horizontalité avant chaque série de mesures",
+      "Éviter courants d'air, soleil direct et variations de température",
+      "Laisser les échantillons revenir à température ambiante",
+      "Faire vérifier et étalonner la balance régulièrement"
+    ]
+  },
+  "en": {
+    "title": "Precision weighing: five habits for reliable measurements",
+    "summary": "A good balance is not enough: its environment and use matter just as much.",
+    "body": [
+      "A good balance is not enough: its environment and the way it is used matter just as much for reliable measurements."
+    ],
+    "points": [
+      "Place the balance on a stable surface, away from vibration",
+      "Level it before each series of measurements",
+      "Avoid draughts, direct sunlight and temperature swings",
+      "Let samples reach room temperature",
+      "Have the balance checked and calibrated regularly"
+    ]
+  }
+}

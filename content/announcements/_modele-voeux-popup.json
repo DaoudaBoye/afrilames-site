@@ -1,0 +1,19 @@
+{
+  "_aide": "Modèle de VŒUX en fenêtre (popup) : affichée UNE SEULE FOIS par visiteur. Image portrait conseillée : 800×1000 px.",
+  "type": "greeting",
+  "display": "popup",
+  "theme": "gold",
+  "startDate": "2027-12-20",
+  "endDate": "2028-01-05",
+  "imageMobile": "/images/annonces/voeux-mobile.webp",
+  "fr": {
+    "title": "Bonne et heureuse année !",
+    "text": "Merci de votre confiance.",
+    "alt": "Carte de vœux"
+  },
+  "en": {
+    "title": "Happy New Year!",
+    "text": "Thank you for your trust.",
+    "alt": "Greeting card"
+  }
+}
