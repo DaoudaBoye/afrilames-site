@@ -14,36 +14,42 @@ const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "aoû
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? "Bonsoir" : h < 18 ? "Bonjour" : "Bonsoir"; };
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-/** Publications par mois (actualités et événements datés), sur les 6 derniers mois : données réelles uniquement. */
-function PublicationsChart({ c }: { c: LiveContent }) {
-  const now = new Date();
-  const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1); return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: MONTHS[d.getMonth()] }; });
-  const data = months.map((m) => ({
-    ...m,
-    news: c.news.filter((n) => isPublished(n) && n.date.startsWith(m.key)).length,
-    events: c.events.filter((x) => isPublished(x) && x.date && x.date.startsWith(m.key)).length,
-  }));
-  const max = Math.max(1, ...data.map((d) => d.news + d.events));
-  const total = data.reduce((t, d) => t + d.news + d.events, 0);
+/** « À surveiller » : ce qui demande une action, calculé sur les contenus réels. */
+function WatchCard({ c, go }: { c: LiveContent; go: (r: string) => void }) {
+  const today = todayLocal();
+  const day = (iso: string) => new Date(iso + "T12:00:00").getTime();
+  const left = (iso: string) => Math.round((day(iso) - day(today)) / 864e5);
+  const inDays = (n: number) => (n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`);
+  type Item = { key: string; icon: string; title: string; sub: string; to: string; warn?: boolean };
+  const items: Item[] = [];
+  for (const a of c.announcements) {
+    if (!isPublished(a) || !a.endDate || a.endDate < today || (a.startDate && a.startDate > today)) continue;
+    const n = left(a.endDate);
+    if (n <= 14) items.push({ key: "a" + a.slug, icon: "megaphone", title: a.fr.title, sub: `Se termine ${inDays(n)} · ${fmtDate(a.endDate)}`, to: `/announcements/edit/${a.slug}`, warn: n <= 3 });
+  }
+  for (const e of c.events) {
+    if (!isPublished(e) || !e.date || e.date < today) continue;
+    const n = left(e.date);
+    if (n <= 30) items.push({ key: "e" + e.slug, icon: "event", title: e.fr.title, sub: `${n <= 0 ? "Aujourd'hui" : n === 1 ? "Demain" : `Dans ${n} jours`} · ${fmtDate(e.date)}`, to: `/events/edit/${e.slug}` });
+  }
+  const dn = c.news.filter((x) => x.status === "draft").length, de = c.events.filter((x) => x.status === "draft").length, da = c.announcements.filter((x) => x.status === "draft").length;
+  if (dn) items.push({ key: "dn", icon: "news", title: plural(dn, "actualité en brouillon", "actualités en brouillon"), sub: "À terminer et publier", to: "/news" });
+  if (de) items.push({ key: "de", icon: "event", title: plural(de, "événement en brouillon", "événements en brouillon"), sub: "À terminer et publier", to: "/events" });
+  if (da) items.push({ key: "da", icon: "megaphone", title: plural(da, "annonce en brouillon", "annonces en brouillon"), sub: "À terminer et publier", to: "/announcements" });
+  const shown = items.slice(0, 7);
   return (
-    <section className="ad-card ad-chart" aria-label="Évolution des publications">
-      <div className="ad-chart-h">
-        <div><h2>Évolution des publications</h2><p>Actualités et événements publiés, par date, sur 6 mois</p></div>
-        <div className="ad-legend"><span><i className="n" />Actualités</span><span><i className="e" />Événements</span></div>
-      </div>
-      {total === 0 ? <p className="ad-chart-empty">Aucune publication datée sur cette période.</p> : (
-        <div className="ad-bars" role="img" aria-label={data.map((d) => `${d.label} : ${d.news} actualité(s), ${d.events} événement(s)`).join(" ; ")}>
-          {data.map((d) => (
-            <div key={d.key} className="ad-bar">
-              <span className="v">{d.news + d.events || ""}</span>
-              <div className="col" style={{ height: `${((d.news + d.events) / max) * 100}%` }}>
-                {d.events > 0 && <i className="e" style={{ flex: d.events }} />}
-                {d.news > 0 && <i className="n" style={{ flex: d.news }} />}
-              </div>
-              <span className="l">{d.label}</span>
-            </div>
+    <section className="ad-card ad-chart ad-watch" aria-label="À surveiller">
+      <div className="ad-chart-h"><div><h2>À surveiller</h2><p>Ce qui demande votre attention : fins d'annonces, événements proches, brouillons.</p></div></div>
+      {shown.length === 0 ? <p className="ad-chart-empty">Rien à signaler pour le moment.</p> : (
+        <ul className="ad-watch-l">
+          {shown.map((it) => (
+            <li key={it.key}><button type="button" onClick={() => go(it.to)}>
+              <span className={`ic${it.warn ? " warn" : ""}`}><Ic n={it.icon} size={17} /></span>
+              <span className="tx"><b>{it.title}</b><small>{it.sub}</small></span>
+              <Ic n="chevr" size={15} />
+            </button></li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );
@@ -89,9 +95,9 @@ export function Dashboard({ c, go, rev, updatedAt, onToggleAnn }: { c: LiveConte
   const logos = shownP.filter((p) => c.partnerLogos?.[p]).length;
   const pct = (n: number, t: number) => (t > 0 ? Math.round((n / t) * 100) : 0);
   const stats = [
-    { icon: "megaphone", title: "Annonces actives", n: activeAnn.length, sub: `${c.announcements.length} annonce(s) au total`, to: "/announcements", p: pct(activeAnn.length, c.announcements.length), tone: "orange" },
-    { icon: "news", title: "Actualités publiées", n: newsPub, sub: `${c.news.length - newsPub} brouillon(s)`, to: "/news", p: pct(newsPub, c.news.length), tone: "teal" },
-    { icon: "event", title: "Événements à venir", n: upcoming.length, sub: `${c.events.length - upcoming.length} passé(s) ou brouillon(s)`, to: "/events", p: pct(upcoming.length, c.events.length), tone: "violet" },
+    { icon: "megaphone", title: "Annonces actives", n: activeAnn.length, sub: `${plural(c.announcements.length, "annonce", "annonces")} au total`, to: "/announcements", p: pct(activeAnn.length, c.announcements.length), tone: "orange" },
+    { icon: "news", title: "Actualités publiées", n: newsPub, sub: plural(c.news.length - newsPub, "brouillon", "brouillons"), to: "/news", p: pct(newsPub, c.news.length), tone: "teal" },
+    { icon: "event", title: "Événements à venir", n: upcoming.length, sub: `${c.events.length - upcoming.length} ${c.events.length - upcoming.length > 1 ? "passés ou brouillons" : "passé ou brouillon"}`, to: "/events", p: pct(upcoming.length, c.events.length), tone: "violet" },
     { icon: "handshake", title: "Partenaires", n: shownP.length, sub: shownP.length ? `${logos} logo(s) sur ${shownP.length}${c.partners.length > shownP.length ? ` · ${c.partners.length - shownP.length} masqué(s)` : ""}` : "Aucun partenaire affiché", to: "/partners", p: pct(logos, shownP.length), tone: "green" },
   ];
   type Row = { key: string; kind: "news" | "events"; slug: string; title: string; status?: string; sample?: boolean; date: string; over?: boolean };
@@ -137,7 +143,7 @@ export function Dashboard({ c, go, rev, updatedAt, onToggleAnn }: { c: LiveConte
       </div>
       <div className="ad-dgrid">
         <div className="ad-dleft">
-          <PublicationsChart c={c} />
+          <WatchCard c={c} go={go} />
           <section className="ad-card ad-tbl">
             <div className="ad-tbl-h">
               <h2>Dernières actualités et événements</h2>
@@ -174,12 +180,11 @@ export function Dashboard({ c, go, rev, updatedAt, onToggleAnn }: { c: LiveConte
         <aside className="ad-side-col">
           <section className="ad-card ad-sec ad-short">
             <h2><Ic n="bolt" size={17} />Raccourcis</h2>
-            <div className="ad-short-g">
-              <button type="button" onClick={() => go("/news/new")}><Ic n="news" size={18} />Nouvelle actualité</button>
-              <button type="button" onClick={() => go("/announcements/new")}><Ic n="megaphone" size={18} />Nouvelle annonce</button>
-              <button type="button" onClick={() => go("/events/new")}><Ic n="event" size={18} />Nouvel événement</button>
-              <button type="button" onClick={() => go("/media")}><Ic n="image" size={18} />Ajouter un média</button>
-            </div>
+            <ul className="ad-short-l">
+              {([["news", "Nouvelle actualité", "/news/new"], ["megaphone", "Nouvelle annonce", "/announcements/new"], ["event", "Nouvel événement", "/events/new"], ["handshake", "Nouveau partenaire", "/partners"], ["image", "Images d'en-tête", "/heroes"], ["folder", "Gérer les médias", "/media"]] as const).map(([ic, label, to]) => (
+                <li key={to}><button type="button" onClick={() => go(to)}><Ic n={ic} size={17} /><span>{label}</span><Ic n="chevr" size={15} /></button></li>
+              ))}
+            </ul>
           </section>
           <section className="ad-card ad-sec ad-quick">
             <h2><Ic n="megaphone" size={17} />Annonces</h2>
@@ -237,7 +242,7 @@ export function ItemList<T extends Row>({ section, items, title, meta, thumb, ba
             return (
               <li key={x.slug} className="ad-card ad-item">
                 <button type="button" className="ad-item-main" onClick={() => go(`/${section}/edit/${x.slug}`)}>
-                  <span className="ad-item-thumb">{img ? <img src={img} alt="" loading="lazy" /> : <Ic n="image" size={22} />}</span>
+                  <span className="ad-item-thumb">{img ? <img src={img} alt="" loading="lazy" /> : <span className="ad-noimg"><Ic n={section === "news" ? "news" : section === "events" ? "event" : "megaphone"} size={20} /><small>Sans image</small></span>}</span>
                   <span className="ad-item-txt"><b>{title(x) || "(sans titre)"}</b><small>{meta(x)}</small><span className="ad-badges"><Badge kind={st(x).kind}>{st(x).label}</Badge>{x.sample && <Badge kind="gray">Exemple</Badge>}{x.archived && !state && <Badge kind="gray">Archivé</Badge>}{badges(x)}</span></span>
                 </button>
                 <div className="ad-item-act">

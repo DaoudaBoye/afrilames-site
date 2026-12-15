@@ -255,6 +255,12 @@ function Panel({ onLogout, onExpired }: { limits?: Status["limits"]; onLogout: (
   if (mode === "edit") crumbs.push({ label: "Modifier" });
   if (section === "/") crumbs[0] = { label: "Tableau de bord" };
 
+  const nd = (l: { status?: string }[]) => l.filter((x) => x.status === "draft").length;
+  const counts: Record<string, { n: number; draft: number } | undefined> = c ? {
+    "/announcements": { n: c.announcements.length, draft: nd(c.announcements) },
+    "/news": { n: c.news.length, draft: nd(c.news) },
+    "/events": { n: c.events.length, draft: nd(c.events) },
+  } : {};
   return (
     <div className={`ad-app${menu ? " menu-open" : ""}${collapsed ? " collapsed" : ""}`}>
       <aside className="ad-side" aria-label="Menu d'administration">
@@ -263,12 +269,13 @@ function Panel({ onLogout, onExpired }: { limits?: Status["limits"]; onLogout: (
           {NAV_GROUPS.map((g, gi) => (
             <div key={gi} className="ad-navg" role="group" aria-label={g.label || "Général"}>
               {g.label && <p className="ad-navh">{g.label}</p>}
-              {g.items.map((n) => <a key={n.r} href={`#${n.r}`} title={collapsed ? n.label : undefined} className={section === n.r ? "on" : ""} aria-current={section === n.r ? "page" : undefined}><Ic n={n.icon} size={18} /><span>{n.label}</span></a>)}
+              {g.items.map((n) => { const k = counts[n.r]; return <a key={n.r} href={`#${n.r}`} title={collapsed ? n.label : undefined} className={section === n.r ? "on" : ""} aria-current={section === n.r ? "page" : undefined}><Ic n={n.icon} size={18} /><span>{n.label}</span>{k && <em className="ad-cnt" title={k.draft ? `${k.draft} brouillon(s)` : undefined}>{k.draft > 0 && <i aria-hidden="true" />}{k.n}</em>}</a>; })}
             </div>
           ))}
         </nav>
         <div className="ad-side-foot">
-          <button type="button" onClick={onLogout} title="Déconnexion"><Ic n="out" size={16} /><span>Déconnexion</span></button>
+          <div className="ad-me"><span className="av" aria-hidden="true"><Ic n="user" size={16} /></span><span className="nm"><b>Admin AFRILAMES</b><small>Administrateur</small></span>
+            <button type="button" onClick={onLogout} title="Déconnexion" aria-label="Déconnexion"><Ic n="out" size={17} /></button></div>
         </div>
       </aside>
       {menu && <button type="button" className="ad-scrim" aria-label="Fermer le menu" onClick={() => setMenu(false)} />}
