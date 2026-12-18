@@ -730,3 +730,48 @@ select.ad-input{appearance:auto}
 }
 .collapsed .ad-side{scrollbar-width:none}.collapsed .ad-side::-webkit-scrollbar{display:none}
 .collapsed .ad-side nav{scrollbar-width:none}.collapsed .ad-side nav::-webkit-scrollbar{display:none}
+
+/* Menu replié : icône seule (fichier rogné), sans reste du logo complet */
+.collapsed .ad-brand img{object-fit:contain;object-position:center}
+
+/* Contraste : texte marine sur les éléments orange */
+.ad-btn.primary,.ad-btn.primary:hover:not(:disabled){color:var(--navy)}
+.ad-badge-n{color:var(--navy)}
+
+/* Partenaires sur mobile : la ligne passe sur deux lignes au lieu de déborder de l'écran */
+@media(max-width:560px){
+  .ad-prow{flex-wrap:wrap;row-gap:8px}
+  .ad-pname{flex:1 1 110px}
+  .ad-prow .ad-btn[aria-expanded]{margin-left:auto}
+}
+
+/* Sauvegardes sur mobile : bouton sous le titre, lignes plus lisibles */
+@media(max-width:560px){
+  .bk-head{flex-direction:column;align-items:stretch!important;gap:12px}
+  .bk-head>.ad-btn{width:100%;justify-content:center}
+  .ad-bk li{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .ad-bk-i{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  .ad-bk-i>span.ad-muted{white-space:nowrap}
+  .ad-bk-i small{flex:0 0 100%;display:block;min-width:0;white-space:normal;overflow:visible}
+  .ad-bk-b:empty{display:none}
+  .ad-bk li>.ad-row{justify-content:flex-end;margin-top:2px}
+}
+
+/* Menu mobile : tient dans la partie réellement visible de l'écran (barre du navigateur comprise) */
+@media(max-width:1000px){
+  .ad-side{height:auto;max-height:100vh;max-height:100dvh;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Partenaires : bandeau d'import du dépliant */
+.ad-preset{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border:1px solid #bfe0e4;border-radius:12px;background:#eef8f9}
+.ad-preset>div{display:grid;gap:2px;min-width:0;flex:1 1 260px;font-size:13.5px}.ad-preset b{color:#0b4f57;font-size:14px}
+
+/* Partenaires : commencer par le logo */
+.ad-fromlogo{margin:-6px 0 14px}
+.ad-linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--teal,#0e7c86);font-weight:700;text-decoration:underline;cursor:pointer}
+.ad-fresh{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px 16px;align-items:start;padding:14px;margin:0 0 14px;border:1px solid #bfe0e4;border-radius:12px;background:#eef8f9}
+.ad-fresh>img{width:96px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line,#dfe8ea);border-radius:10px;padding:6px;box-sizing:border-box}
+.ad-fresh>.ad-row{grid-column:1 / -1}
+@media(max-width:560px){.ad-fresh{grid-template-columns:1fr}}
+
+.ad-fromlogo{margin:10px 0 14px!important}

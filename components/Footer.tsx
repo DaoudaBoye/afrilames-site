@@ -27,7 +27,7 @@ export default function Footer({ l }: { l: Locale }) {
     <footer className="site-footer">
       <div className="w ft">
         <div className="ft-about">
-          <div className="ft-brand"><Logo height={52} /><span className="sr-only">{SITE.name} – {d.tagline}</span></div>
+          <div className="ft-brand"><Logo height={52} white /><span className="sr-only">{SITE.name} – {d.tagline}</span></div>
           <p>{t.blurb}</p>
         </div>
         <nav className="ft-col" aria-label={t.productsLabel}>

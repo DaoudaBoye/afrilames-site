@@ -26,7 +26,7 @@ export default function RootShell({ l, children }: { l: Locale; children: React.
     url: SITE.url,
     email: SITE.email,
     telephone: tel(SITE.phone),
-    address: { "@type": "PostalAddress", addressLocality: "Dakar", addressCountry: "SN" },
+    address: { "@type": "PostalAddress", addressLocality: "Nantes", addressCountry: "FR" },
     geo: { "@type": "GeoCoordinates", latitude: SITE.lat, longitude: SITE.lon },
   };
   return (

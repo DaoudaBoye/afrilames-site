@@ -11,7 +11,7 @@ const required = [];
 const notes = [];
 if (/exemple\.sn/.test(site)) required.push("lib/site.ts : domaine, e-mail ou adresse « exemple.sn » à remplacer");
 if (/000 00 00|221770000000/.test(site)) required.push("lib/site.ts : numéros de téléphone / WhatsApp fictifs");
-if (/\[À COMPLÉTER/.test(site)) required.push("lib/site.ts : informations légales (LEGAL) à compléter — raison sociale, NINEA, RCCM, adresse, hébergeur…");
+if (/\[À COMPLÉTER/.test(site)) required.push("lib/site.ts : informations légales (LEGAL) à compléter — raison sociale, SIRET, RCS, adresse, hébergeur…");
 if (/exemple\.sn/.test(php)) required.push("public/contact.php : $TO et $FROM à remplacer par vos adresses");
 if (/CHANGER-CETTE-VALEUR/.test(php)) required.push("public/contact.php : $SECRET à remplacer par une chaîne aléatoire");
 if (/PARTNER_BRANDS: string\[\] = \[\]/.test(site)) notes.push("Aucune marque partenaire renseignée : la section « Partenaires » est masquée.");

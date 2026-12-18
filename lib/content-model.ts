@@ -30,7 +30,7 @@ export type AnnouncementItem = Flags & {
   image?: string; imageMobile?: string; startDate?: string; endDate?: string; route?: RouteKey; url?: string;
   fr: AnnText; en: AnnText;
 };
-export type PartnerInfo = { url?: string; fr?: string; en?: string; hidden?: boolean };
+export type PartnerInfo = { url?: string; fr?: string; en?: string; hidden?: boolean; group?: "logistics" };
 /** Images d'en-tête modifiables depuis l'administration (page d'accueil et pages d'en-tête illustrées). */
 export const HERO_KEYS = ["home", "equipment", "consumables", "sectors", "about"] as const;
 export type HeroKey = (typeof HERO_KEYS)[number];

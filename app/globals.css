@@ -9,7 +9,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;font:16px/1.6 "Inter Variable",Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.006em;
   background-color:var(--bg);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146'%3E%3Cg fill='none' stroke='%23c3dbe1' stroke-width='1' opacity='.55'%3E%3Cpath d='M42 2l38 22v44L42 90 4 68V24z'/%3E%3Cpath d='M42 90v54M4 68L-34 90M80 68l38 22'/%3E%3C/g%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146'%3E%3Cg fill='none' stroke='%23c3dbe1' stroke-width='1' opacity='.26'%3E%3Cpath d='M42 2l38 22v44L42 90 4 68V24z'/%3E%3Cpath d='M42 90v54M4 68L-34 90M80 68l38 22'/%3E%3C/g%3E%3C/svg%3E")}
 img,svg{max-width:100%}
 a{color:inherit}
 h1,h2,h3{line-height:1.15;color:var(--navy);margin:0 0 .5em;letter-spacing:-.025em}
@@ -372,7 +372,8 @@ select:disabled{background:var(--soft);color:#8a9aa6;cursor:not-allowed}
 .has-sub{position:relative;display:flex;align-items:center}
 .has-sub>a .caret{margin-left:5px;vertical-align:middle;transition:transform .2s}
 .dd{display:none;position:absolute;left:-14px;top:100%;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 18px 30px -14px rgba(15,42,67,.35);z-index:60}
-.has-sub:hover .dd,.has-sub:focus-within .dd{display:block}
+.has-sub:hover .dd,.has-sub:has(:focus-visible) .dd{display:block}
+@media(min-width:1141px){#menu:has(.has-sub:hover) .has-sub:not(:hover) .dd{display:none}}
 .has-sub:hover>a .caret{transform:rotate(180deg)}
 #menu .dd a:not(.btn){display:block;padding:10px 12px;border:0;border-radius:7px;font-size:14px}
 #menu .dd a:not(.btn):hover{background:#eef7f8}
@@ -999,3 +1000,162 @@ body:has(.formcard) .wa{display:none}
 
 /* Autres événements : une carte seule ne s'étire plus */
 .live>.sec.tight .events-grid:has(>.event:only-child){grid-template-columns:minmax(0,420px)}
+
+/* Contraste : texte marine sur les boutons orange (5,9:1 au lieu de 2,5:1 en blanc) */
+.btn{color:var(--navy)}
+.btn:hover{color:var(--navy)}
+.tl-body .actions .more.alt{color:var(--navy)}
+.badge.hot{color:var(--navy)}
+.annbar.important{background:#b45309}
+
+/* Pied de page : logo blanc directement sur le fond foncé (plus de carte blanche) */
+.site-footer .ft-brand{background:none;box-shadow:none;padding:0;border-radius:0;margin-bottom:16px}
+.site-footer .ft-brand img{height:58px}
+@media(max-width:700px){.site-footer .ft-brand img{height:42px}}
+
+/* Pied de page : coins droits, comme les autres bandes pleine largeur */
+.site-footer{border-radius:0!important}
+
+/* Pied de page mobile : colonnes mieux réparties, liens sur une ligne, cartes plus basses */
+@media(max-width:700px){
+  .site-footer .ft{grid-template-columns:1fr 1fr;gap:22px 14px}
+  .site-footer .ft-about{grid-column:1/-1}
+  .site-footer .ft-col:nth-of-type(1){grid-column:auto}
+  .site-footer .ft-col:nth-of-type(3){grid-column:1/-1}
+  .site-footer .ft-col:nth-of-type(3) .ft-links{grid-template-columns:1fr 1fr;column-gap:14px}
+  .site-footer .ft-links a{font-size:14.5px;gap:6px;padding:5px 0}
+  .site-footer .ft-links a::before{font-size:15px}
+  .site-footer .ft-contact{gap:8px;margin-top:22px;padding-top:16px}
+  .site-footer .ft-contact li{padding:8px 14px;gap:11px;font-size:14px}
+  .ft-slogan{display:block}.ft-sep{display:none}
+  .ft-bar-in{padding-right:84px}
+}
+@media(max-width:380px){.site-footer .ft-col:nth-of-type(3) .ft-links{grid-template-columns:1fr}}
+
+/* Mobile : boutons d'appel à l'action de même largeur + phrase du bas équilibrée */
+@media(max-width:560px){
+  .cta{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .cta .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}
+  .ft-slogan{text-wrap:balance}
+}
+
+/* Partenaires logistiques (bloc séparé sous les marques) */
+.plog{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+.plog .shead h3{font-size:clamp(22px,2.4vw,28px);margin:0 0 8px;color:var(--navy)}
+.plog .partners{justify-content:center}
+#partenaires .plog .partner.pbrand img{filter:none;opacity:1}
+@media(max-width:700px){.plog{margin-top:40px;padding-top:28px}}
+
+/* Accueil : bande de partenaires compacte (6 par rangée sur ordinateur) */
+.pstrip .partners{gap:14px}
+.pstrip .partner.pbrand{width:calc((100% - 70px)/6);min-height:84px;padding:10px 14px;border-radius:12px}
+.pstrip .partner.pbrand img{width:100%;max-width:130px;height:46px}
+.pstrip .partner.pbrand .pname{font-size:14px}
+@media(max-width:1000px){.pstrip .partner.pbrand{width:calc((100% - 42px)/4)}}
+@media(max-width:700px){.pstrip .partner.pbrand{width:calc((100% - 28px)/3);min-height:72px;padding:8px 10px}.pstrip .partner.pbrand img{height:40px}}
+@media(max-width:420px){.pstrip .partner.pbrand{width:calc(50% - 7px)}}
+
+/* Gamme sans photo : visuel provisoire (pictogramme sur fond teal) */
+.sub-ph{display:grid;place-items:center;color:rgba(255,255,255,.92);background:linear-gradient(135deg,#0a626b,#0e7c86 60%,#1496a0);position:relative;overflow:hidden}
+.sub-ph::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.18),transparent 45%)}
+.sub-ph svg{position:relative;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+
+/* Galerie d'une gamme : grande image à gauche, deux images à droite */
+.sub-gal{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:2px;padding:0;background:var(--line,#dfe8ea);overflow:hidden}
+.sub-gal img{display:block;width:100%;height:100%;object-fit:cover;background:#fff;min-height:0}
+.sub-gal img.contain{object-fit:contain;padding:4px;box-sizing:border-box}
+.sub-gal img:first-child{grid-row:1 / span 2}
+.sub-gal img:nth-child(2):last-child{grid-row:1 / span 2}
+
+/* Catalogue : Consulter + Télécharger côte à côte */
+.cat-btns{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:560px){.cat-btns{flex-direction:column}.cat-btns .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}}
+
+/* Page Catalogue */
+.catpage .cat-bar{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+.cat-obj{display:block;width:100%;height:min(calc(100vh - 140px),960px);min-height:380px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.cat-obj p{padding:20px}
+.cat-mobile{display:none;padding:22px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.cat-mobile h2{margin:0 0 8px;font-size:21px}.cat-mobile p{margin:0;color:var(--muted)}
+.cat-empty{max-width:640px;margin:0 auto;text-align:center;padding:40px 28px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.cat-empty h2{margin:0 0 10px}.cat-empty p{margin:0 0 20px;color:var(--muted)}
+@media(max-width:900px){.cat-obj{display:none}.cat-mobile{display:block}.catpage .cat-bar{flex-direction:column}.catpage .cat-bar .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}}
+
+/* Gammes : « Produits proposés » alignés en bas de carte, sans marge résiduelle sous les pastilles */
+.sub .chips{margin-bottom:0}
+.sub .sub-body>p:not(.sub-label){min-height:0}
+.sub .sub-body .sub-label{margin-top:auto;padding-top:1.2em}
+
+/* Séparation discrète entre le hero des pages intérieures et le contenu */
+.banner{position:relative;border-bottom:0;box-shadow:0 6px 16px -12px rgba(15,42,67,.3)}
+.banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,rgba(14,124,134,.55) 0%,rgba(14,124,134,.35) 55%,rgba(14,124,134,.08) 100%);pointer-events:none}
+
+/* Hero plus compact sur ordinateur : image 16:10 */
+@media(min-width:1001px){.eq-hero-img,.ab-hero .eq-hero-img{aspect-ratio:16/10}}
+
+/* Pastilles de gammes : lignes régulières sur ordinateur (pas de pastille seule) */
+@media(min-width:1001px){.anchors{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:10px}.anchors a{text-align:center}}
+
+/* WhatsApp flottant : icône ronde, étiquette au survol */
+.wa{width:56px;height:56px;padding:0;border-radius:50%;justify-content:center;gap:0}
+.wa span{display:block;position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(6px);background:var(--navy);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.wa:hover span,.wa:focus-visible span{opacity:1;transform:translateY(-50%)}
+@media(max-width:700px){.wa{width:52px;height:52px}.wa span{display:none}}
+
+/* « Pourquoi choisir » : retours à la ligne équilibrés dans les cartes */
+#atouts .service h3,#atouts .service p{text-wrap:balance}
+
+/* « Pourquoi choisir » : cartes plus vivantes (icône turquoise, filet de couleur, survol) */
+#atouts .service{position:relative;overflow:hidden;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+#atouts .service::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#19b3bf,#0e7c86 70%,rgba(14,124,134,0))}
+#atouts .service .ic-sq.light{background:linear-gradient(135deg,#17a9b5,#0e7c86);box-shadow:0 8px 18px -10px rgba(25,179,191,.7)}
+#atouts .service p{color:#d3edf0}
+@media(hover:hover){#atouts .service:hover{transform:translateY(-3px);border-color:rgba(120,205,214,.45);background:#164d5a}}
+@media(prefers-reduced-motion:reduce){#atouts .service{transition:none}#atouts .service:hover{transform:none}}
+
+/* À propos : grille de marques compacte (6 par ligne sur ordinateur) ; blocs logistique inchangés */
+@media(min-width:561px){
+  #partenaires .partners{gap:14px}
+  #partenaires .partner.pbrand{width:calc((100% - 42px)/4);min-height:86px;padding:10px 14px;border-radius:12px}
+  #partenaires .partner.pbrand img{width:100%;max-width:130px;height:62px}
+  #partenaires .partner.pbrand .pname{font-size:15px}
+  #partenaires .plog .partner.pbrand{width:240px;min-height:104px;padding:14px 22px}
+  #partenaires .plog .partner.pbrand img{width:190px;max-width:100%;height:64px}
+}
+@media(min-width:1001px){
+  #partenaires .partner.pbrand{width:calc((100% - 70px)/6)}
+}
+
+/* Catalogue : le bouton de devis de la barre du haut suffit sur grand écran ; il reste utile quand le menu est replié */
+@media(min-width:1141px){.catpage .cat-bar .cat-quote{display:none}}
+
+/* Espace réduit au-dessus du bandeau orange de fin de page */
+.sec:not(.dark):has(+ .ctaband){padding-bottom:44px}
+
+/* Événements : moins d'espace entre les événements à venir et les archives */
+.sec:has(+ .archive),.live>.sec:first-child:has(+ .archive){padding-bottom:12px}
+
+/* Événements : actions plus sobres (rendez-vous en turquoise, détail en simple lien) et frise qui s'estompe */
+.tl-body .actions .more:not(.alt){height:auto;padding:0;border:0;border-radius:0;background:none;color:var(--teal);font-size:14.5px}
+.tl-body .actions .more:not(.alt):hover{background:none;color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+.tl-body .actions .more.alt{background:var(--teal);border-color:var(--teal);color:#fff}
+.tl-body .actions .more.alt:hover{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.tl::before{background:linear-gradient(#c5dde1 0%,#c5dde1 65%,rgba(197,221,225,0) 100%)}
+.tl-body .actions{align-items:center}
+.tl-body .actions .more:not(.alt){align-self:center;line-height:1.2;margin:0!important}
+
+/* Formulaire mobile : espacement régulier entre les champs empilés */
+@media(max-width:860px){.formcard .two{gap:0}}
+
+/* Engagements : titres alignés en haut des cartes */
+.pillar{align-content:start}
+.pillars b{align-self:start}
+
+/* Domaines d'expertise : titres alignés en haut, liens calés en bas */
+.ab-card{grid-template-rows:auto auto 1fr;align-content:stretch}
+.ab-card h3{align-self:start}
+.ab-card .more{align-self:end}
+
+/* Séparateur discret entre deux sections consécutives de même fond */
+.sec:not(.dark):not(.archive)+.sec:not(.dark):not(.archive):not(#expertise),.live+.sec:not(.dark):not(.archive):not(#expertise){position:relative}
+.sec:not(.dark):not(.archive)+.sec:not(.dark):not(.archive):not(#expertise)::before,.live+.sec:not(.dark):not(.archive):not(#expertise)::before{content:"";position:absolute;top:0;left:50%;width:min(1120px,calc(100% - 40px));height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(14,124,134,.28) 18%,rgba(14,124,134,.28) 82%,transparent)}

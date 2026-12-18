@@ -1,4 +1,5 @@
 "use client";
+import { PARTNER_PRESET } from "./partnerPreset";
 import { useCallback, useEffect, useState } from "react";
 import { HERO_FOCUS, HERO_KEYS, type EventItem, isEventArchived, isPublished, sortNews, todayLocal, type HeroKey, type HeroOverride, type LiveContent } from "@/lib/content-model";
 import { api, type Backup } from "./api";
@@ -342,7 +343,7 @@ export function EventsCalendar({ items, go }: { items: EventItem[]; go: (r: stri
 
 // ====================== PARTENAIRES ======================
 type PInfo = NonNullable<LiveContent["partnerInfo"]>[string];
-const cleanInfo = (i?: PInfo): PInfo => { const o: PInfo = {}; if (i?.url?.trim()) o.url = i.url.trim(); if (i?.fr?.trim()) o.fr = i.fr.trim(); if (i?.en?.trim()) o.en = i.en.trim(); if (i?.hidden) o.hidden = true; return o; };
+const cleanInfo = (i?: PInfo): PInfo => { const o: PInfo = {}; if (i?.url?.trim()) o.url = i.url.trim(); if (i?.fr?.trim()) o.fr = i.fr.trim(); if (i?.en?.trim()) o.en = i.en.trim(); if (i?.hidden) o.hidden = true; if (i?.group === "logistics") o.group = "logistics"; return o; };
 export function PartnersView({ c, onSave }: { c: LiveContent; onSave: (p: string[], pdf: string, logos: Record<string, string>, info: Record<string, PInfo>) => Promise<boolean> }) {
   const [list, setList] = useState<string[]>(c.partners);
   const [pdf, setPdf] = useState<string | undefined>(c.catalogPdf || undefined);
@@ -352,6 +353,7 @@ export function PartnersView({ c, onSave }: { c: LiveContent; onSave: (p: string
   const [pick, setPick] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [fresh, setFresh] = useState<{ logo: string; name: string } | null>(null);
   const cleanLogos = Object.fromEntries(list.filter((b) => logos[b]).map((b) => [b, logos[b]]));
   const cleanInfos = Object.fromEntries(list.map((b) => [b, cleanInfo(info[b])]).filter(([, i]) => Object.keys(i as PInfo).length > 0)) as Record<string, PInfo>;
   const urlBad = (b: string) => { const u = info[b]?.url?.trim(); return !!u && !/^https:\/\/[^\s]+\.[^\s]+$/i.test(u); };
@@ -370,26 +372,57 @@ export function PartnersView({ c, onSave }: { c: LiveContent; onSave: (p: string
     setList([...list, n]); setName(""); setOpen(n);
     toast("ok", `« ${n} » ajoutée. Complétez ses détails puis cliquez sur « Enregistrer et publier ».`);
   };
+  const nameFromFile = (u: string) => {
+    let f = u.split("/").pop() ?? "";
+    try { f = decodeURIComponent(f); } catch { /* nom laissé tel quel */ }
+    f = f.replace(/\.[a-z0-9]+$/i, "").replace(/[-_](?=[0-9a-f]*\d)[0-9a-f]{6}$/i, "").replace(/^[0-9]{6,}[-_ ]*/, "").replace(/[-_]+/g, " ").replace(/\b(logo|png|jpg|jpeg|webp)\b/gi, " ").replace(/\s+/g, " ").trim();
+    return f ? f.charAt(0).toUpperCase() + f.slice(1) : "";
+  };
+  const addFresh = () => {
+    if (!fresh) return;
+    const n = fresh.name.trim();
+    if (!n) { toast("info", "Saisissez le nom de la marque."); return; }
+    if (list.some((x) => x.toLowerCase() === n.toLowerCase())) { toast("info", `« ${n} » est déjà dans la liste.`); return; }
+    setList([...list, n]); setLogos((o) => ({ ...o, [n]: fresh.logo })); setFresh(null);
+    toast("ok", `« ${n} » ajoutée avec son logo. Cliquez sur « Enregistrer et publier » pour la mettre en ligne.`);
+  };
   const move = (i: number, d: number) => { const a = [...list]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; setList(a); };
   const setI = (b: string, p: Partial<PInfo>) => setInfo((o) => ({ ...o, [b]: { ...o[b], ...p } }));
   const hiddenCount = list.filter((b) => info[b]?.hidden).length;
+  const missing = PARTNER_PRESET.filter((p) => !list.some((x) => x.toLowerCase() === p.name.toLowerCase()));
+  const importPreset = () => {
+    setList([...list, ...missing.map((p) => p.name)]);
+    setLogos((o) => ({ ...o, ...Object.fromEntries(missing.filter((p) => p.logo).map((p) => [p.name, p.logo as string])) }));
+    setInfo((o) => ({ ...o, ...Object.fromEntries(missing.filter((p) => p.group).map((p) => [p.name, { ...o[p.name], group: p.group }])) }));
+    toast("ok", `${missing.length} partenaires ajoutés. Vérifiez la liste puis cliquez sur « Enregistrer et publier ».`);
+  };
   return (
     <div className="ad-two-col">
       <section className="ad-card ad-sec">
-        <h2><Ic n="handshake" size={17} />Marques partenaires</h2>
-        <p className="ad-muted ad-sec-hint">Affichées sur la page À propos et sur l'accueil. N'ajoutez que vos marques réellement distribuées, avec l'accord du partenaire pour son logo.</p>
+        <h2><Ic n="handshake" size={17} />Marques et partenaires</h2>
+        <p className="ad-muted ad-sec-hint">Affichées sur À propos et l'accueil (12 premières). Uniquement vos marques distribuées, avec l'accord du partenaire pour son logo.</p>
         <form className="ad-addrow" onSubmit={(e) => { e.preventDefault(); add(); }}>
           <input className="ad-input" value={name} maxLength={60} placeholder="Nom de la marque" aria-label="Nom de la marque" onChange={(e) => setName(e.target.value)} />
           <Btn kind="teal" icon="plus" type="submit">Ajouter</Btn>
         </form>
-        {list.length === 0 ? <p className="ad-muted">Aucune marque pour le moment.</p> : (
+        <p className="ad-small ad-muted ad-fromlogo">Vous ne connaissez pas le nom ? <button type="button" className="ad-linkbtn" onClick={() => setPick("__new__")}>Commencer par le logo</button></p>
+        {fresh && (
+          <form className="ad-fresh" onSubmit={(e) => { e.preventDefault(); addFresh(); }}>
+            <img src={fresh.logo} alt="" />
+            <Field label="Nom de la marque" hint="Prérempli d'après le nom du fichier : corrigez-le si besoin.">
+              <input className="ad-input" autoFocus value={fresh.name} maxLength={60} onChange={(e) => setFresh({ ...fresh, name: e.target.value })} />
+            </Field>
+            <div className="ad-row"><Btn kind="teal" icon="plus" type="submit">Ajouter avec ce logo</Btn><Btn kind="ghost" onClick={() => setFresh(null)}>Annuler</Btn></div>
+          </form>
+        )}
+        {list.length === 0 ? <p className="ad-muted">Aucun partenaire pour le moment.</p> : (
           <ul className="ad-sort ad-plist">{list.map((b, i) => {
             const hid = !!info[b]?.hidden; const isOpen = open === b;
             return (
             <li key={b} className={hid ? "is-hidden" : ""}>
               <div className="ad-prow">
                 {logos[b] ? <img className="ad-plogo" src={logos[b]} alt="" /> : <span className="ad-plogo none"><Ic n="image" size={16} /></span>}
-                <span className="ad-pname"><span className="nm">{b}</span>{hid && <Badge kind="gray">Masqué</Badge>}{urlBad(b) && <Badge kind="orange">Lien invalide</Badge>}</span>
+                <span className="ad-pname"><span className="nm">{b}</span>{info[b]?.group === "logistics" && <Badge kind="teal">Logistique</Badge>}{hid && <Badge kind="gray">Masqué</Badge>}{urlBad(b) && <Badge kind="orange">Lien invalide</Badge>}</span>
                 <Switch checked={!hid} onChange={(v) => setI(b, { hidden: !v })} label="Afficher sur le site" />
                 <Btn kind="ghost" icon="edit" aria-expanded={isOpen} aria-label={`Détails de ${b}`} onClick={() => setOpen(isOpen ? null : b)}>Détails</Btn>
                 <Btn kind="ghost" icon="up" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)} />
@@ -405,6 +438,12 @@ export function PartnersView({ c, onSave }: { c: LiveContent; onSave: (p: string
                       {logos[b] && <Btn kind="ghost" icon="x" onClick={() => setLogos((o) => { const n = { ...o }; delete n[b]; return n; })}>Retirer</Btn>}
                     </div>
                   </div>
+                  <Field label="Catégorie" hint="Les partenaires logistiques s'affichent dans un bloc séparé, sous les marques.">
+                    <select className="ad-input" value={info[b]?.group === "logistics" ? "logistics" : "brand"} onChange={(e) => setI(b, { group: e.target.value === "logistics" ? "logistics" : undefined })}>
+                      <option value="brand">Marque ou fabricant</option>
+                      <option value="logistics">Partenaire logistique</option>
+                    </select>
+                  </Field>
                   <Field label="Site du partenaire" hint="Adresse complète commençant par https:// (facultatif). Le logo devient cliquable.">
                     <input className="ad-input" type="url" inputMode="url" placeholder="https://www.exemple.com" value={info[b]?.url ?? ""} onChange={(e) => setI(b, { url: e.target.value })} aria-invalid={urlBad(b)} />
                   </Field>
@@ -421,7 +460,6 @@ export function PartnersView({ c, onSave }: { c: LiveContent; onSave: (p: string
       </section>
       <section className="ad-card ad-sec ad-ppv">
         <h2><Ic n="eye" size={17} />Aperçu sur le site</h2>
-        <p className="ad-muted ad-sec-hint">Rendu des logos tels qu'ils apparaissent (marques affichées uniquement). Un nom seul s'affiche tant qu'aucun logo n'est ajouté.</p>
         {list.filter((b) => !info[b]?.hidden).length === 0 ? <p className="ad-muted">Aucune marque affichée.</p> : (
           <ul className="ad-ppv-grid">{list.filter((b) => !info[b]?.hidden).map((b) => (
             <li key={b} title={b}>{logos[b] ? <img src={logos[b]} alt={b} /> : <span>{b}</span>}</li>
@@ -433,7 +471,7 @@ export function PartnersView({ c, onSave }: { c: LiveContent; onSave: (p: string
         <MediaField label="Fichier du catalogue" kind="pdf" value={pdf} onChange={setPdf} hint="Un bouton « Télécharger le catalogue » apparaît sur le site dès qu'un PDF est choisi." />
       </section>
       <div className="ad-savebar"><Btn kind="primary" icon="save" disabled={!dirty || busy || anyBad} onClick={async () => { setBusy(true); await onSave(list, pdf ?? "", cleanLogos, cleanInfos); setBusy(false); }}>{anyBad ? "Corrigez les liens invalides" : dirty ? "Enregistrer et publier" : "Rien à enregistrer"}</Btn></div>
-      {pick && <MediaPicker kind="image" onClose={() => setPick(null)} onPick={(u) => { setLogos((o) => ({ ...o, [pick]: u })); setPick(null); }} />}
+      {pick && <MediaPicker kind="image" onClose={() => setPick(null)} onPick={(u) => { if (pick === "__new__") setFresh({ logo: u, name: nameFromFile(u) }); else setLogos((o) => ({ ...o, [pick]: u })); setPick(null); }} />}
     </div>
   );
 }
@@ -496,7 +534,7 @@ export function HeroesView({ c, onSave }: { c: LiveContent; onSave: (h: Partial<
           </section>
         );
       })}
-      <p className="ad-muted ad-small ad-hero-tip">Conseil : choisissez une photo horizontale d'au moins 1200 × 800 px, légère (idéalement moins de 300 Ko, format WebP ou JPG) et dont vous détenez les droits. Elle est recadrée automatiquement selon la taille de l'écran : gardez le sujet au centre.</p>
+      <p className="ad-muted ad-small ad-hero-tip">Photo horizontale, 1200 × 800 px minimum, moins de 300 Ko, dont vous détenez les droits. Gardez le sujet au centre.</p>
       <div className="ad-savebar"><Btn kind="primary" icon="save" disabled={!dirty || busy} onClick={async () => { setBusy(true); await onSave(clean); setBusy(false); }}>{dirty ? "Enregistrer et publier" : "Rien à enregistrer"}</Btn></div>
       {pick && <MediaPicker kind="image" onClose={() => setPick(null)} onPick={(u) => { set(pick, { ...h[pick], image: u }); setPick(null); }} />}
     </div>
@@ -545,9 +583,9 @@ export function BackupsView({ onRestored }: { onRestored: () => void }) {
   );
   return (
     <section className="ad-card ad-sec">
-      <div className="ad-row between">
+      <div className="ad-row between bk-head">
         <div><h2><Ic n="restore" size={17} />Historique des sauvegardes</h2>
-          <p className="ad-muted ad-sec-hint">Une sauvegarde automatique est créée à chaque publication (les 40 plus récentes sont conservées). Les manuelles (20 au maximum) ne sont jamais supprimées automatiquement.</p></div>
+          <p className="ad-muted ad-sec-hint">Une sauvegarde est créée à chaque publication.</p></div>
         <Btn kind="primary" icon="save" disabled={busy} onClick={create}>{busy ? "Création…" : "Créer une sauvegarde"}</Btn>
       </div>
       {err && <div className="ad-alert err" role="alert"><Ic n="warn" />{err}</div>}
@@ -601,7 +639,6 @@ export function AccountView({ onLogout }: { onLogout: () => void }) {
         <section className="ad-card ad-acc-card">
           <header className="ad-acc-head sm"><span className="ad-acc-ic"><Ic n="user" size={18} /></span><h3>Profil</h3></header>
           <dl className="ad-dl">
-            <dt>Rôle</dt><dd>Administrateur du site</dd>
             <dt>Compte créé le</dt><dd>{info?.created ? fmtDateTime(info.created) : "—"}</dd>
             <dt>Mot de passe modifié</dt><dd>{info?.passwordChanged ? fmtDateTime(info.passwordChanged) : "Jamais depuis la création"}</dd>
           </dl>
@@ -613,11 +650,6 @@ export function AccountView({ onLogout }: { onLogout: () => void }) {
             <dt>Connexion chiffrée (HTTPS)</dt><dd>{info ? (info.https ? <Badge kind="green">Oui</Badge> : <Badge kind="orange">Non — à activer en ligne</Badge>) : "—"}</dd>
             <dt>Déconnexion automatique</dt><dd>{info ? `${info.sessionMinutes >= 60 ? info.sessionMinutes / 60 + " h" : info.sessionMinutes + " min"} d'inactivité` : "—"}</dd>
           </dl>
-        </section>
-        <section className="ad-card ad-acc-card">
-          <header className="ad-acc-head sm"><span className="ad-acc-ic"><Ic n="clock" size={18} /></span><h3>Session</h3></header>
-          <p className="ad-muted ad-small">Sur un ordinateur partagé, déconnectez-vous toujours après usage.</p>
-          <Btn kind="ghost" icon="out" onClick={onLogout}>Se déconnecter</Btn>
         </section>
       </aside>
     </div>

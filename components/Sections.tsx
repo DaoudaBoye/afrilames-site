@@ -28,7 +28,7 @@ export function PageBanner({ kicker, title, text, items, numbered }: { kicker: s
   return (
     <section className="banner">
       <div className="w">
-        <p className="kick">{kicker}</p>
+        {kicker && <p className="kick">{kicker}</p>}
         <h1>{title}</h1>
         <p className="lead">{text}</p>
         {items && (
@@ -202,10 +202,6 @@ export function EquipmentHero({ l, title, kicker, text, fkey = "equipment" }: L 
           <p className="kick">{kicker}</p>
           <h1>{title}</h1>
           <p className="lead">{text}</p>
-          <div className="cta">
-            <a className="btn" href="#gammes">{c ? t.heroPrimaryC : t.heroPrimary}</a>
-            <Link className="btn ghost" href={localePath(l, "contact", "?type=devis")}>{t.heroSecondary}</Link>
-          </div>
         </div>
         <HeroImg hkey={c ? "consumables" : "equipment"} l={l} className="eq-hero-img" src={c ? "/images/equipements/hero-consommables.webp" : "/images/equipements/hero-equipements.webp"} width={1200} height={800} alt={c ? t.heroAltC : t.heroAlt} />
       </div>
@@ -221,20 +217,19 @@ export function FamilyDetail({ l, fkey }: L & { fkey: string }) {
   return (
     <section className="sec">
       <div className="w">
-        <nav className="anchors" id="gammes" aria-label={t.anchorsLabel}>
+        <nav className="anchors" id="gammes" aria-label={t.anchorsLabel} style={{ ["--cols" as string]: f.subs.length <= 5 ? f.subs.length : Math.ceil(f.subs.length / 2) }}>
           {f.subs.map((s) => <a key={s.slug} href={`#${s.slug}`}>{s.title}</a>)}
         </nav>
         <div className="subs">
           {f.subs.map((s, i) => (
             <Reveal key={s.slug} delay={(i % 2) * 70}>
               <article className="sub" id={s.slug}>
-                {s.image && <img className={`sub-img${CONTAIN.has(s.slug) ? " contain" : ""}`} src={s.image} alt={s.imageAlt || ""} loading="lazy" decoding="async" width={1100} height={620} />}
+                {s.gallery ? <div className="sub-img sub-gal">{s.gallery.map((g) => <img key={g.src} className={g.fit === "contain" ? "contain" : undefined} src={g.src} alt={g.alt} loading="lazy" decoding="async" />)}</div> : s.image ? <img className={`sub-img${CONTAIN.has(s.slug) ? " contain" : ""}`} src={s.image} alt={s.imageAlt || ""} loading="lazy" decoding="async" width={1100} height={620} /> : <div className="sub-img sub-ph" aria-hidden="true"><Icon d={s.icon} size={72} /></div>}
                 <div className="sub-body">
                 <h2><span className="ic-sq"><Icon d={s.icon} size={22} /></span>{s.title}</h2>
                 <p>{s.text}</p>
                 <p className="sub-label">{t.itemsLabel}</p>
                 <ul className="chips">{s.items.map((it) => <li key={it}>{it}</li>)}</ul>
-                <Link className="more" href={localePath(l, "contact", `?type=devis&produit=${s.slug}`)}>{t.quote} <span aria-hidden="true">→</span></Link>
                 </div>
               </article>
             </Reveal>
@@ -242,12 +237,12 @@ export function FamilyDetail({ l, fkey }: L & { fkey: string }) {
         </div>
         <p className="note">{t.note}</p>
         <CatalogButton l={l} />
-        {(
+        {fkey === "equipment" && (
           <>
             <div className="spacer" />
             <h2 className="sec-title">{t.reassTitle}</h2>
             <ul className="reass">
-              {(fkey === "equipment" ? t.reass : t.reassC).map((r, i) => (
+              {t.reass.map((r, i) => (
                 <li key={r.title}><span className="ic-sq"><Icon d={REASS_ICONS[i]} size={22} /></span><b>{r.title}</b><span>{r.text}</span></li>
               ))}
             </ul>
@@ -284,10 +279,6 @@ export function SectorsHero({ l, title, kicker, text }: L & { title: string; kic
           <p className="kick">{kicker}</p>
           <h1>{title}</h1>
           <p className="lead">{text}</p>
-          <div className="cta">
-            <a className="btn" href="#secteurs">{t.sectorsPage.heroPrimary}</a>
-            <Link className="btn ghost" href={localePath(l, "contact", "?type=devis")}>{t.family.heroSecondary}</Link>
-          </div>
         </div>
         <HeroImg hkey="sectors" l={l} className="eq-hero-img" src="/images/photos/secteurs-hero.webp" width={1200} height={729} alt={t.sectorsPage.heroAlt} />
       </div>
@@ -412,7 +403,7 @@ export function LegalDoc({ l, kind }: L & { kind: "legal" | "privacy" }) {
   const d = getDict(l);
   const vars = {
     name: SITE.name, email: SITE.email, phone: SITE.phone,
-    company: LEGAL.company, ninea: LEGAL.ninea, rccm: LEGAL.rccm, address: LEGAL.address, publisher: LEGAL.publisher,
+    company: LEGAL.company, siret: LEGAL.siret, rcs: LEGAL.rcs, address: LEGAL.address, publisher: LEGAL.publisher,
     host: LEGAL.host, hostAddress: LEGAL.hostAddress, privacyEmail: LEGAL.privacyEmail, retention: LEGAL.retention,
   };
   return (

@@ -231,6 +231,7 @@ function clean_content(array $in): array {
         if (($t = s($pi['fr'] ?? '', 220)) !== '') $e['fr'] = $t;
         if (($t = s($pi['en'] ?? '', 220)) !== '') $e['en'] = $t;
         if (($pi['hidden'] ?? false) === true) $e['hidden'] = true;
+        if (($pi['group'] ?? '') === 'logistics') $e['group'] = 'logistics';
         if ($e) $info[$b] = $e;
     }
     $o['partnerInfo'] = (object)$info;

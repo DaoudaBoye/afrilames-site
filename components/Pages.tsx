@@ -1,11 +1,11 @@
 // Contenu des pages, partagé entre la version française (/) et anglaise (/en/).
 import {
   AboutSection, AppointmentSection, EquipmentHero, SectorsHero, ContactSection, CtaBand, FamilyCards, FamilyDetail, Hero, LegalDoc, PageBanner,
-  Pillars, SectorsCards, SectorsDetail, ServicesSection, StatsBand,
+  SectorsCards, SectorsDetail, ServicesSection, StatsBand,
 } from "./Sections";
 import { AnnouncementBanners } from "./Announcements";
 import { EventArticle, EventArticleByQuery, EventsIndex, HomeUpdates, NewsArticle, NewsArticleByQuery, NewsIndex } from "./Content";
-import { PartnersSection, PartnersStrip } from "./Partners";
+import { CatalogViewer, PartnersSection, PartnersStrip } from "./Partners";
 import { seedContent } from "@/lib/content";
 import { todayUTC } from "@/lib/content-model";
 import { SITE } from "@/lib/site";
@@ -15,7 +15,7 @@ import { getDict } from "@/lib/dict";
 
 const Ld = ({ data }: { data: object }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 
-type PageKey = "about" | "equipment" | "consumables" | "sectors" | "news" | "events" | "appointment" | "contact" | "legal" | "privacy";
+type PageKey = "about" | "equipment" | "consumables" | "sectors" | "news" | "events" | "appointment" | "contact" | "legal" | "privacy" | "catalog";
 
 const live = () => ({ seed: seedContent(), today: todayUTC() });
 
@@ -35,7 +35,6 @@ export function HomePage({ l }: { l: Locale }) {
       <FamilyCards l={l} />
       <SectorsCards l={l} />
       <HomeUpdates l={l} {...live()} />
-      <Pillars l={l} />
       <PartnersStrip l={l} />
       <CtaBand l={l} />
     </>
@@ -103,7 +102,15 @@ export function EventsPage({ l }: { l: Locale }) {
     <>
       {banner(l, "events")}
       <EventsIndex l={l} {...live()} />
-      <CtaBand l={l} />
+    </>
+  );
+}
+
+export function CatalogPage({ l }: { l: Locale }) {
+  return (
+    <>
+      {banner(l, "catalog")}
+      <CatalogViewer l={l} />
     </>
   );
 }

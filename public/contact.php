@@ -6,8 +6,8 @@ ini_set('display_errors', '0');
 date_default_timezone_set('Africa/Dakar');
 
 // ===== À PERSONNALISER AVANT PUBLICATION =====
-$TO     = 'contact@exemple.sn';   // destinataire des demandes
-$FROM   = 'contact@exemple.sn';   // expéditeur : une adresse de VOTRE domaine (indispensable pour SPF/DKIM)
+$TO     = 'contact.afrilames@gmail.com';   // destinataire des demandes
+$FROM   = 'contact.afrilames@gmail.com';   // expéditeur provisoire : à remplacer par une adresse de VOTRE domaine dès qu'il existe (SPF/DKIM)
 $SECRET = 'CHANGER-CETTE-VALEUR-PAR-UNE-CHAINE-ALEATOIRE'; // clé de signature du délai anti-robot
 // Créneaux de rendez-vous : à garder identiques à RDV dans lib/site.ts
 $SLOTS_WEEK = array('08:30', '09:30', '10:30', '11:30', '14:00', '15:00', '16:00', '17:00');

@@ -55,10 +55,6 @@ export default function AboutPageContent({ l }: L) {
             <p className="kick">{t.heroKicker}</p>
             <h1>{t.heroTitle}</h1>
             <p className="lead">{t.heroText}</p>
-            <div className="cta">
-              <Link className="btn" href={equip}>{t.heroPrimary}</Link>
-              <Link className="btn ghost" href={localePath(l, "contact", "?type=devis")}>{t.heroSecondary}</Link>
-            </div>
           </div>
           <HeroImg hkey="about" l={l} className="eq-hero-img" src="/images/photos/analyseur-hematologie.webp" width={1344} height={756} alt={t.heroAlt} />
         </div>
@@ -71,7 +67,7 @@ export default function AboutPageContent({ l }: L) {
             <p className="kick">{t.whoKicker}</p>
             <h2>{t.whoTitle}</h2>
             <p>{t.whoP1}</p>
-            <p>{t.whoP2}</p>
+            {t.whoP2 && <p>{t.whoP2}</p>}
             <div className="ab-mvs">
               <div><b>{getDict(l).about.missionTitle}</b><p>{getDict(l).about.mission}</p></div>
               <div><b>{getDict(l).about.visionTitle}</b><p>{getDict(l).about.vision}</p></div>

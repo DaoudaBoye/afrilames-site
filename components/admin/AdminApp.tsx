@@ -61,7 +61,7 @@ function Gate() {
   if (phase === "missing") return <Missing problem={problem} retry={check} />;
   if (phase === "setup") return <AuthCard mode="setup" enabled={status?.setupEnabled ?? false} onDone={authed} />;
   if (phase === "login") return <AuthCard mode="login" enabled onDone={authed} />;
-  return <Panel limits={status?.limits} onLogout={async () => { await api("logout", {}); check(); }} onExpired={check} />;
+  return <Panel limits={status?.limits} onLogout={async () => { await api("logout", {}); window.location.hash = "/"; check(); }} onExpired={check} />;
 }
 
 function Missing({ problem, retry }: { problem: string; retry: () => void }) {
@@ -226,7 +226,7 @@ function Panel({ onLogout, onExpired }: { limits?: Status["limits"]; onLogout: (
   else if (section === "/news") body = <ItemList section="news" items={sortNews(c.news)} title={(x) => x.fr.title} meta={newsMeta} thumb={(x) => x.image} badges={() => null} go={go} onToggle={nOps.toggle} onDuplicate={nOps.dup} onDelete={nOps.del}  state={newsState} />;
   else if (section === "/events") body = evView === "cal" ? (
     <div><div className="ad-toolbar">{evSeg}<Btn kind="primary" icon="plus" onClick={() => go("/events/new")}>Ajouter</Btn></div><EventsCalendar items={c.events} go={go} /></div>
-  ) : <ItemList section="events" items={c.events} title={(x) => x.fr.title} meta={eventMeta} thumb={(x) => x.image} badges={(x) => (isEventOver(x) && !x.archived ? <Badge kind="gray">Passé</Badge> : null)} go={go} onToggle={eOps.toggle} onDuplicate={eOps.dup} onDelete={eOps.del}  state={eventState} extra={evSeg} />;
+  ) : <ItemList section="events" items={sortAdminEvents(c.events)} title={(x) => x.fr.title} meta={eventMeta} thumb={(x) => x.image} badges={(x) => (isEventOver(x) && !x.archived ? <Badge kind="gray">Passé</Badge> : null)} go={go} onToggle={eOps.toggle} onDuplicate={eOps.dup} onDelete={eOps.del}  state={eventState} extra={evSeg} />;
   else if (section === "/announcements") body = <ItemList section="announcements" items={c.announcements} title={(x) => x.fr.title} meta={annMeta} thumb={(x) => x.image} badges={(x) => <><Badge kind="teal">{DISPLAY_LABEL[x.display ?? "banner"].split(" (")[0]}</Badge><Badge kind="violet">{THEME_LABEL[x.theme ?? "teal"]}</Badge></>} go={go} onToggle={aOps.toggle} onDuplicate={aOps.dup} onDelete={aOps.del}  state={annState} />;
   else if (section === "/partners") body = <PartnersView key={rev} c={c} onSave={(partners, catalogPdf, partnerLogos, partnerInfo) => commit({ ...c, partners, partnerLogos, partnerInfo, catalogPdf })} />;
   else if (section === "/heroes") body = <HeroesView key={rev} c={c} onSave={(heroes) => commit({ ...c, heroes })} />;
@@ -264,7 +264,7 @@ function Panel({ onLogout, onExpired }: { limits?: Status["limits"]; onLogout: (
   return (
     <div className={`ad-app${menu ? " menu-open" : ""}${collapsed ? " collapsed" : ""}`}>
       <aside className="ad-side" aria-label="Menu d'administration">
-        <a className="ad-brand" href="#/" title="Tableau de bord"><img src="/images/logo-afrilames.png" alt="AFRILAMES" /><span>Administration</span></a>
+        <a className="ad-brand" href="#/" title="Tableau de bord"><img src={collapsed ? "/images/logo-afrilames-icon.png" : "/images/logo-afrilames.png"} alt="AFRILAMES" /><span>Administration</span></a>
         <nav aria-label="Rubriques">
           {NAV_GROUPS.map((g, gi) => (
             <div key={gi} className="ad-navg" role="group" aria-label={g.label || "Général"}>
@@ -299,3 +299,11 @@ function Panel({ onLogout, onExpired }: { limits?: Status["limits"]; onLogout: (
 }
 
 const NotFound = ({ back }: { back: () => void }) => <div className="ad-empty"><Ic n="warn" size={34} /><p>Élément introuvable.</p><Btn kind="primary" onClick={back}>Retour</Btn></div>;
+
+/** Liste admin des événements : à venir (le plus proche d'abord), sans date, puis passés/archivés (le plus récent d'abord). */
+function sortAdminEvents(items: EventItem[]): EventItem[] {
+  const today = todayLocal();
+  const over = (e: EventItem) => isEventArchived(e, today);
+  const rank = (e: EventItem) => (over(e) ? 2 : e.date ? 0 : 1);
+  return [...items].sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? (b.date ?? "").localeCompare(a.date ?? "") : (a.date ?? "").localeCompare(b.date ?? "")));
+}

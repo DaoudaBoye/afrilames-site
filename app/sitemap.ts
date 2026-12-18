@@ -6,7 +6,7 @@ import { LOCALES, ROUTES, type RouteKey } from "@/lib/i18n";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const keys = Object.keys(ROUTES.fr) as RouteKey[];
+  const keys = (Object.keys(ROUTES.fr) as RouteKey[]).filter((k) => k !== "catalog"); // page non référencée : son contenu dépend du PDF publié
   const pages = LOCALES.flatMap((l) =>
     keys.map((k) => ({
       url: `${SITE.url}${ROUTES[l][k]}`,

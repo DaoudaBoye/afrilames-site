@@ -3,12 +3,12 @@ export type Locale = "fr" | "en";
 export const LOCALES: Locale[] = ["fr", "en"];
 export const DEFAULT_LOCALE: Locale = "fr";
 
-export type RouteKey = "home" | "about" | "equipment" | "consumables" | "sectors" | "news" | "events" | "appointment" | "contact" | "legal" | "privacy";
+export type RouteKey = "home" | "about" | "equipment" | "consumables" | "sectors" | "news" | "events" | "appointment" | "contact" | "legal" | "privacy" | "catalog";
 
 // Adresse de chaque page selon la langue (les slugs anglais sont traduits pour le référencement).
 export const ROUTES: Record<Locale, Record<RouteKey, string>> = {
-  fr: { home: "/", about: "/a-propos/", equipment: "/equipements/", consumables: "/consommables/", sectors: "/secteurs/", news: "/actualites/", events: "/evenements/", appointment: "/rendez-vous/", contact: "/contact/", legal: "/mentions-legales/", privacy: "/politique-de-confidentialite/" },
-  en: { home: "/en/", about: "/en/about/", equipment: "/en/equipment/", consumables: "/en/consumables/", sectors: "/en/sectors/", news: "/en/news/", events: "/en/events/", appointment: "/en/appointment/", contact: "/en/contact/", legal: "/en/legal-notice/", privacy: "/en/privacy-policy/" },
+  fr: { home: "/", about: "/a-propos/", equipment: "/equipements/", consumables: "/consommables/", sectors: "/secteurs/", news: "/actualites/", events: "/evenements/", appointment: "/rendez-vous/", catalog: "/catalogue/", contact: "/contact/", legal: "/mentions-legales/", privacy: "/politique-de-confidentialite/" },
+  en: { home: "/en/", about: "/en/about/", equipment: "/en/equipment/", consumables: "/en/consumables/", sectors: "/en/sectors/", news: "/en/news/", events: "/en/events/", appointment: "/en/appointment/", catalog: "/en/catalogue/", contact: "/en/contact/", legal: "/en/legal-notice/", privacy: "/en/privacy-policy/" },
 };
 
 export const localePath = (l: Locale, route: RouteKey, suffix = "") => `${ROUTES[l][route]}${suffix}`;
@@ -29,7 +29,12 @@ export function switchLocalePath(pathname: string | null, to: Locale): string {
   const p = (pathname || "/").replace(/\/?$/, "/");
   const { locale, route } = routeFromPath(p);
   // Page de détail : même identifiant (slug) dans les deux langues.
-  if ((route === "news" || route === "events") && p !== ROUTES[locale][route]) return ROUTES[to][route] + p.slice(ROUTES[locale][route].length);
+  if ((route === "news" || route === "events") && p !== ROUTES[locale][route]) {
+    let tail = p.slice(ROUTES[locale][route].length);
+    // Page modèle des événements créés après le build : le nom diffère selon la langue.
+    if (route === "events") tail = tail === "evenement/" && to === "en" ? "event/" : tail === "event/" && to === "fr" ? "evenement/" : tail;
+    return ROUTES[to][route] + tail;
+  }
   return ROUTES[to][route ?? "home"];
 }
 

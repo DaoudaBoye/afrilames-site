@@ -7,7 +7,6 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Icon from "./Icon";
 import Reveal from "./Reveal";
-import { CtaBand } from "./CtaBand";
 import { useContentData } from "./LiveProvider";
 import {
   eventHref, eventsSplit, groupByYear, isEventArchived, isPastEvent, newsHref, newsSplit, published,
@@ -188,7 +187,6 @@ export function NewsArticle({ l, slug, seed, today }: D & { slug: string }) {
           </div>
         </section>
       )}
-      <CtaBand l={l} />
     </div>
   );
 }
@@ -443,7 +441,6 @@ export function EventArticle({ l, slug, seed, today: t0 }: D & { slug: string })
           </div>
         </section>
       )}
-      <CtaBand l={l} />
     </div>
   );
 }
@@ -498,7 +495,6 @@ export function HomeUpdates({ l, seed, today: t0 }: D) {
               ))}
             </ul>
             <div className="cta">
-              <Link className="btn sm" href={localePath(l, "appointment")}>{d.header.appointment}</Link>
               <Link className="btn sm ghost" href={localePath(l, "events")}>{d.events.all}</Link>
             </div>
           </Reveal>

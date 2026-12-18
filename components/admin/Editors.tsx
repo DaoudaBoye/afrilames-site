@@ -136,6 +136,32 @@ function MediaBlock<T extends NewsItem | EventItem>({ d, patch }: { d: T; patch:
 }
 
 type SaveFn<T> = (item: T) => Promise<boolean>;
+/* Horaire d'un événement : deux champs « heure » ; le texte enregistré reste « 9h – 17h » / « 12h15 ». */
+const T_RE = /^\s*(\d{1,2})\s*h\s*(\d{2})?\s*(?:[-–—]\s*(\d{1,2})\s*h\s*(\d{2})?)?\s*$/i;
+const hhmm = (h: string, m?: string) => `${h.padStart(2, "0")}:${(m ?? "00").padStart(2, "0")}`;
+function parseTime(v?: string): { from: string; to: string } | null {
+  const m = v ? T_RE.exec(v) : null;
+  if (!m || +m[1] > 23 || (m[2] && +m[2] > 59) || (m[3] && +m[3] > 23) || (m[4] && +m[4] > 59)) return null;
+  return { from: hhmm(m[1], m[2]), to: m[3] ? hhmm(m[3], m[4]) : "" };
+}
+const showT = (t: string) => { const [h, m] = t.split(":"); return `${+h}h${m === "00" ? "" : m}`; };
+const composeTime = (from: string, to: string) => (from ? (to ? `${showT(from)} – ${showT(to)}` : showT(from)) : undefined);
+function TimeRange({ value, disabled, onChange }: { value?: string; disabled?: boolean; onChange: (v?: string) => void }) {
+  const p = parseTime(value);
+  const from = p?.from ?? "", to = p?.to ?? "";
+  const unknown = !!value && !p;
+  const bad = !!from && !!to && to <= from;
+  return (
+    <Field label="Horaire (facultatif)" error={bad ? "L'heure de fin doit être après l'heure de début." : undefined} hint={unknown ? <>Horaire actuel non reconnu : « {value} ». Choisissez les heures pour le remplacer.</> : undefined}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, alignItems: "center" }}>
+        <input type="time" aria-label="Heure de début" className="ad-input" value={from} disabled={disabled} onChange={(e) => onChange(composeTime(e.target.value, to))} />
+        <input type="time" aria-label="Heure de fin" className="ad-input" value={to} min={from || undefined} disabled={disabled || !from} onChange={(e) => onChange(composeTime(from, e.target.value))} />
+        {value ? <button type="button" className="ad-btn soft" disabled={disabled} onClick={() => onChange(undefined)} aria-label="Effacer l'horaire">Effacer</button> : <span />}
+      </div>
+    </Field>
+  );
+}
+
 const need = (v: string | undefined, what: string) => (v && v.trim() ? null : `${what} est obligatoire.`);
 
 // ====================== ACTUALITÉ ======================
@@ -190,7 +216,7 @@ export function EventEditor({ item, isNew, onSave, onBack }: { item: EventItem; 
   const setT = (l: Lang, p: Partial<EventItem["fr"]>) => patch({ [l]: { ...d[l], ...p } } as Partial<EventItem>);
   const submit = async (draft: boolean) => {
     const e = [need(d.fr.title, "Le titre français"), need(d.fr.summary, "Le résumé français"), need(d.fr.place, "Le lieu français"), need(d.slug, "L'adresse"),
-      d.endDate && (!d.date || d.endDate < d.date) ? "La date de fin doit suivre la date de début." : null, d.time && !d.date ? "L'horaire nécessite une date." : null].filter(Boolean) as string[];
+      d.endDate && (!d.date || d.endDate < d.date) ? "La date de fin doit suivre la date de début." : null, d.time && !d.date ? "L'horaire nécessite une date." : null, d.time && !parseTime(d.time) ? "L'horaire n'est pas reconnu : choisissez les heures de début et de fin." : null, (() => { const t = parseTime(d.time); return t && t.to && t.to <= t.from ? "L'heure de fin doit être après l'heure de début." : null; })()].filter(Boolean) as string[];
     setErrs(e); if (e.length) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     setSaving(true); const ok = await onSave({ ...d, status: draft ? "draft" : "published", draft: undefined, sample: undefined }); setSaving(false); if (ok) { setDirty(false); onBack(); }
   };
@@ -200,7 +226,7 @@ export function EventEditor({ item, isNew, onSave, onBack }: { item: EventItem; 
         <Field label="Motif"><select className="ad-input" value={d.reason} onChange={(e) => patch({ reason: e.target.value as EventItem["reason"] })}>{REASONS.map((r) => <option key={r} value={r}>{REASON_LABEL[r]}</option>)}</select></Field>
         <Field label="Date de début" hint="Laissez vide pour un événement « sur demande »."><input type="date" className="ad-input" value={d.date ?? ""} onChange={(e) => patch({ date: e.target.value || undefined, ...(e.target.value ? {} : { endDate: undefined, time: undefined }) })} /></Field>
         <Field label="Date de fin (facultatif)"><input type="date" className="ad-input" value={d.endDate ?? ""} min={d.date} disabled={!d.date} onChange={(e) => patch({ endDate: e.target.value || undefined })} /></Field>
-        <Field label="Horaire (facultatif)"><input className="ad-input" maxLength={40} placeholder="9h – 17h" value={d.time ?? ""} disabled={!d.date} onChange={(e) => patch({ time: e.target.value || undefined })} /></Field>
+        <TimeRange value={d.time} disabled={!d.date} onChange={(v) => patch({ time: v })} />
         <SlugField value={d.slug} isNew={isNew} auto={auto} base="/evenements/" onChange={(v) => { setAuto(false); patch({ slug: v }); }} />
         <Switch checked={!!d.archived} onChange={(v) => patch({ archived: v || undefined })} label="Archiver maintenant" hint="Un événement daté passe seul aux archives le lendemain de sa fin." />
       </Card>

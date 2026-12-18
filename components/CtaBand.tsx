@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { waLink } from "@/lib/site";
 import { localePath, type Locale } from "@/lib/i18n";
 import { getDict } from "@/lib/dict";
 
@@ -16,7 +15,6 @@ export function CtaBand({ l, title, text, quoteOnly, contactOnly }: { l: Locale;
           <Link className="btn" href={localePath(l, "contact", "?type=devis")}>{d.header.quote}</Link>
           {contactOnly && <Link className="btn ghost" href={localePath(l, "contact")}>{d.aboutPage.ctaContact}</Link>}
           {!quoteOnly && !contactOnly && <Link className="btn ghost" href={localePath(l, "appointment")}>{d.header.appointment}</Link>}
-          {!quoteOnly && !contactOnly && <a className="btn ghost" href={waLink(l)} target="_blank" rel="noopener noreferrer">{d.whatsapp.write}</a>}
         </div>
       </div>
     </section>

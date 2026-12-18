@@ -10,25 +10,25 @@ export const SITE = {
   name: "AFRILAMES",
   fullName: "Africa Laboratory and Medical Services",
   url: "https://www.exemple.sn", // adresse définitive du site (SEO, plan du site)
-  email: "contact@exemple.sn",
+  email: "contact.afrilames@gmail.com",
   phone: "+33 7 53 90 98 45",
   whatsapp: "33753909845", // numéro WhatsApp, format international sans + ni espaces
-  // Coordonnées GPS pour la carte (Dakar centre par défaut)
-  lat: 14.6937,
-  lon: -17.4441,
+  // Coordonnées GPS pour la carte (centre de Nantes ; à affiner avec l'adresse exacte)
+  lat: 47.2184,
+  lon: -1.5536,
 };
 
 // Mentions légales (pages « Mentions légales » et « Politique de confidentialité »).
 // Tout champ contenant « [À COMPLÉTER » doit être remplacé avant publication (npm run check:prod le signale).
 export const LEGAL = {
-  company: "[À COMPLÉTER : raison sociale et forme juridique, ex. AFRILAMES SARL]",
-  ninea: "[À COMPLÉTER : numéro NINEA]",
-  rccm: "[À COMPLÉTER : numéro RCCM]",
+  company: "[À COMPLÉTER : raison sociale et forme juridique, ex. AFRILAMES SAS, capital de … €]",
+  siret: "[À COMPLÉTER : numéro SIRET]",
+  rcs: "[À COMPLÉTER : ville du RCS, ex. Nantes]",
   address: "[À COMPLÉTER : adresse complète du siège]",
   publisher: "[À COMPLÉTER : nom du directeur de la publication]",
   host: "[À COMPLÉTER : nom de l'hébergeur]",
   hostAddress: "[À COMPLÉTER : adresse de l'hébergeur]",
-  privacyEmail: "contact@exemple.sn", // adresse pour exercer les droits sur les données
+  privacyEmail: "contact.afrilames@gmail.com", // adresse pour exercer les droits sur les données
   retention: "3 ans", // durée de conservation des demandes (à valider)
 };
 
@@ -70,6 +70,9 @@ const SUB_ICONS: Record<string, string> = {
   filtration: lu("filter"),
   "diagnostic-prelevement": lu("syringe"),
   "protection-hygiene": lu("shield-check"),
+  "ph-metrie": lu("droplets"),
+  "amenagement-laboratoire": lu("wind"),
+  "securite-stockage": lu("shield-alert"),
 };
 
 export const SECTOR_ICONS: Record<string, string> = {
@@ -107,7 +110,25 @@ const SUB_PHOTOS: Record<string, { src: string; alt: { fr: string; en: string } 
   agitation: { src: "/images/equipements/agitation.webp", alt: { fr: "Agitateur vortex de laboratoire", en: "Laboratory vortex mixer" } },
   "optique-mesure": { src: "/images/equipements/optique-mesure.webp", alt: { fr: "Réfractomètres numérique, à main et d'Abbe, avec verrerie de laboratoire", en: "Digital, handheld and Abbe refractometers with laboratory glassware" } },
 };
-export type Sub = { slug: string; title: string; text: string; items: string[]; icon: string; href: string; image?: string; imageAlt?: string };
+// Galeries : plusieurs images pour une gamme (grande image à gauche, deux petites à droite).
+type GalleryImg = { src: string; alt: { fr: string; en: string }; fit?: "contain" };
+const SUB_GALLERIES: Record<string, GalleryImg[]> = {
+  "ph-metrie": [
+    { src: "/images/equipements/ph-metrie-1.webp", alt: { fr: "pH-mètre de paillasse avec électrode dans un bécher posé sur un agitateur magnétique", en: "Benchtop pH meter with an electrode in a beaker on a magnetic stirrer" }, fit: "contain" },
+    { src: "/images/equipements/ph-metrie-2.webp", alt: { fr: "Appareil portable multiparamètre : pH, redox, oxygène dissous et conductivité", en: "Portable multiparameter meter: pH, redox, dissolved oxygen and conductivity" }, fit: "contain" },
+  ],
+  "amenagement-laboratoire": [
+    { src: "/images/equipements/amenagement-1.webp", alt: { fr: "Salle de laboratoire aménagée avec paillasses centrales blanches et meubles bas", en: "Laboratory room fitted with white island benches and base units" } },
+    { src: "/images/equipements/amenagement-2.webp", alt: { fr: "Paillasse centrale de laboratoire avec éviers, robinetterie et étagère à pipettes", en: "Laboratory island bench with sinks, taps and a pipette rack" }, fit: "contain" },
+    { src: "/images/equipements/amenagement-3.webp", alt: { fr: "Paillasse murale avec évier et caissons à tiroirs", en: "Wall bench with sink and drawer units" } },
+  ],
+  "securite-stockage": [
+    { src: "/images/equipements/securite-1.webp", alt: { fr: "Armoire de sécurité blanche à deux portes pour produits corrosifs", en: "White two-door safety cabinet for corrosive products" }, fit: "contain" },
+    { src: "/images/equipements/securite-2.webp", alt: { fr: "Armoires de sécurité jaunes et blanches pour produits chimiques", en: "Yellow and white safety cabinets for chemicals" }, fit: "contain" },
+    { src: "/images/equipements/securite-3.webp", alt: { fr: "Armoires de stockage blanches pour produits corrosifs, plusieurs formats", en: "White storage cabinets for corrosive products, several sizes" }, fit: "contain" },
+  ],
+};
+export type Sub = { slug: string; title: string; text: string; items: string[]; icon: string; href: string; image?: string; imageAlt?: string; gallery?: { src: string; alt: string; fit?: "contain" }[] };
 export type Family = { key: string; route: "equipment" | "consumables"; icon: string; image: string; title: string; text: string; href: string; subs: Sub[] };
 
 export function families(l: Locale): Family[] {
@@ -115,7 +136,7 @@ export function families(l: Locale): Family[] {
     const m = FAMILY_META[i];
     return {
       ...f, ...m, href: ROUTES[l][m.route],
-      subs: f.subs.map((s) => ({ ...s, icon: SUB_ICONS[s.slug], image: SUB_PHOTOS[s.slug]?.src, imageAlt: SUB_PHOTOS[s.slug]?.alt[l], href: `${ROUTES[l][m.route]}#${s.slug}` })),
+      subs: f.subs.map((s) => ({ ...s, icon: SUB_ICONS[s.slug], gallery: SUB_GALLERIES[s.slug]?.map((g) => ({ src: g.src, alt: g.alt[l], fit: g.fit })), image: SUB_PHOTOS[s.slug]?.src, imageAlt: SUB_PHOTOS[s.slug]?.alt[l], href: `${ROUTES[l][m.route]}#${s.slug}` })),
     };
   });
 }

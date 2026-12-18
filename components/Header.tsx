@@ -44,7 +44,11 @@ export default function Header({ l, t, tagline, searchItems }: { l: Locale; t: D
 
   const current = routeFromPath(path).route;
   const other: Locale = l === "fr" ? "en" : "fr";
-  const otherHref = switchLocalePath(path, other);
+  // Pages modèles (article / événement créé après le build) : on garde ?s=identifiant en changeant de langue.
+  const [qs, setQs] = useState("");
+  useEffect(() => { setQs(window.location.search); }, [path]);
+  const baseHref = switchLocalePath(path, other);
+  const otherHref = /\/(article|evenement|event)\/$/.test(baseHref) ? baseHref + qs : baseHref;
 
   return (
     <header className={`site-header${stuck ? " is-stuck" : ""}`}>
@@ -84,7 +88,7 @@ export default function Header({ l, t, tagline, searchItems }: { l: Locale; t: D
                   <Link href={ROUTES[l][it.key as NavKey]} className={active ? "on" : ""} aria-haspopup="true" onClick={() => setOpen(false)}>{label(it.key)}<svg className="caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></Link>
                   <div className="dd">
                     {it.sub.map((k) => (
-                      <Link key={k} href={ROUTES[l][k]} aria-current={on(k) ? "page" : undefined} onClick={() => setOpen(false)}>{label(k)}</Link>
+                      <Link key={k} href={ROUTES[l][k]} aria-current={on(k) ? "page" : undefined} onClick={() => setOpen(false)}>{k === "news" ? t.allNews : k === "contact" ? t.contactUs : label(k)}</Link>
                     ))}
                   </div>
                 </div>
